@@ -73,8 +73,12 @@ dependencies {
     implementation "curse.maven:titanium-287342:${titanium_file_id}"
     implementation "curse.maven:replication-638351:${replication_file_id}"
 
-    // iska_lib: NeoForge 26.x — local JAR preferred
-    def iskaLibLocalJar = file('libs/iska_lib-1.12.0.1.0.jar')
+    // iska_lib: NeoForge 26.x — local JAR preferred.
+    // Replication AE2 Bridge requires iska_lib >= 1.14.0.2.0.
+    def iskaLibLocalJar = file('libs/iska_lib-1.14.0.2.0.jar')
+    if (!iskaLibLocalJar.exists()) {
+        iskaLibLocalJar = file('libs/iska_lib-1.12.0.1.0.jar')
+    }
     if (!iskaLibLocalJar.exists()) {
         iskaLibLocalJar = file('libs/iska_lib-1.12.0.1.2.jar')
     }
@@ -95,6 +99,33 @@ dependencies {
         localRuntime files(acmLocalJar)
     } else {
         implementation "curse.maven:another-config-manager-1719301:9018481"
+    }
+
+    // Dev runtime only: recipe viewer and extra machines for in-game testing
+    localRuntime "curse.maven:jei-238222:${jei_file_id}"
+    localRuntime "curse.maven:mezzconfig-1689768:${mezzconfig_file_id}"
+    localRuntime "curse.maven:mezzconfiggui-1700987:${mezzconfig_gui_file_id}"
+    localRuntime "curse.maven:energized-power-782147:${energized_power_file_id}"
+
+    // AE2 requires GuideME; Replication AE2 Bridge requires AE2 + iska_lib >= 1.14.0.2.0
+    localRuntime "curse.maven:applied-energistics-2-223794:${ae2_file_id}"
+    localRuntime "curse.maven:guideme-1173950:${guideme_file_id}"
+    def ae2BridgeJar = null
+    def ae2BridgeSiblingDir = file('../Replication-AE2-Bridge-26.1.2/build/libs')
+    if (ae2BridgeSiblingDir.exists()) {
+        ae2BridgeJar = ae2BridgeSiblingDir.listFiles()?.findAll {
+            it.name.startsWith('rep_ae2_bridge-') && it.name.endsWith('.jar') && !it.name.contains('sources') && !it.name.contains('javadoc')
+        }?.max { it.lastModified() }
+    }
+    if (ae2BridgeJar == null) {
+        ae2BridgeJar = file('libs').listFiles()?.findAll {
+            it.name.startsWith('rep_ae2_bridge-') && it.name.endsWith('.jar') && !it.name.contains('sources') && !it.name.contains('javadoc')
+        }?.max { it.lastModified() }
+    }
+    if (ae2BridgeJar != null) {
+        localRuntime files(ae2BridgeJar)
+    } else {
+        logger.warn('Replication AE2 Bridge jar not found; AE2 runtime will load without the bridge')
     }
 }
 

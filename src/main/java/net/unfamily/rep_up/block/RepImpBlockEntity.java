@@ -83,7 +83,7 @@ public class RepImpBlockEntity extends com.buuz135.replication.block.tile.Replic
         addProgressBar(this.progressBarComponent);
         this.output = (SidedInventoryComponent<RepImpBlockEntity>) new SidedInventoryComponent<RepImpBlockEntity>("output", 42, 63, 7, 0)
                 .setColor(0xdea83c)
-                .setInputFilter((stack, integer) -> false)
+                .setInputFilter((stack, integer) -> true)
                 .setColorGuiEnabled(false);
         addInventory(this.output);
         this.redstoneManager = new RedstoneManager<>(RedstoneAction.IGNORE, false);
